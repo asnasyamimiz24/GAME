@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interaksi TikTok & Persepsi Kaum Melayu | Mini-Game Pengetahuan</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            navy: {
+              950: '#070b14',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155'
+            },
+            accent: {
+              cyan: '#22d3ee',
+              pink: '#fb7185',
+              mint: '#34d399'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #0b1120;
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Clean Print Styles for Exhibition Booth Poster */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #print-poster, #print-poster * {
+        visibility: visible !important;
+      }
+      #print-poster {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 48px !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 8px solid #0f172a !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        z-index: 99999 !important;
+      }
+      #print-poster .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col antialiased selection:bg-accent-cyan selection:text-slate-950">
+
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Brand / Home Button -->
+      <button onclick="showView('hub')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-accent-cyan font-bold text-sm group-hover:border-accent-cyan transition">
+          TT
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-sm sm:text-base font-bold text-white group-hover:text-accent-cyan transition" data-i18n="appTitle">
+            Interaksi TikTok & Persepsi Kaum Melayu
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block" data-i18n="appSubtitle">
+            Mini-Game Pengetahuan Pameran
+          </p>
+        </div>
+      </button>
+
+      <!-- Right Controls: Language Toggle & QR Button -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="inline-flex items-center bg-slate-950 border border-slate-700 rounded-full p-0.5">
+          <button id="btn-lang-ms" onclick="setLanguage('ms')" class="px-3 py-1 rounded-full text-xs font-bold transition bg-accent-cyan text-slate-950">
+            BM
+          </button>
+          <button id="btn-lang-en" onclick="setLanguage('en')" class="px-3 py-1 rounded-full text-xs font-bold transition text-slate-400 hover:text-white">
+            EN
+          </button>
+        </div>
+
+        <button onclick="openQRModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-800 hover:bg-slate-700 text-accent-mint border border-accent-mint/40 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 4h2v-2h-2v2zm-2-2h2v2h-2v-2z" />
+          </svg>
+          <span data-i18n="qrBtn">Kod QR</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- ==================== 1. HOME HUB VIEW ==================== -->
+    <section id="view-hub" class="fade-in space-y-8">
+      <!-- Intro Banner -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan text-xs font-semibold mb-4">
+          <span data-i18n="hubBadge">Pameran Digital Interaktif</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mb-3" data-i18n="hubHeading">
+          Uji Pengetahuan Anda Mengenai Interaksi TikTok & Persepsi Kaum
+        </h2>
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl" data-i18n="hubDesc">
+          Aplikasi ini diadaptasi daripada laporan pameran "Interaksi TikTok dan Persepsi Kaum Melayu". Ketahui bagaimana kandungan video, komen, dan interaksi berulang membentuk pandangan masyarakat serta cara berinteraksi dengan lebih matang.
+        </p>
+      </div>
+
+      <!-- 3 Game Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Game 1 Card: Kuiz Fakta Laporan -->
+        <article class="bg-slate-900 border border-slate-800 hover:border-accent-cyan/60 rounded-2xl p-6 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-11 h-11 rounded-xl bg-accent-cyan/10 border border-accent-cyan/30 flex items-center justify-center text-accent-cyan font-bold">
+                01
+              </span>
+              <span class="text-[11px] font-semibold text-slate-400" data-i18n="g1Count">6 Soalan</span>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2" data-i18n="g1Title">Kuiz Fakta Laporan</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-5" data-i18n="g1Desc">
+              Soalan aneka pilihan tentang kes Mak Cik Kemboja, kes penjual jagung, konteks video dan interaksi berulang.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs bg-slate-950 border border-slate-800 px-3.5 py-2.5 rounded-xl">
+              <span class="text-slate-400" data-i18n="highScore">Skor Tertinggi</span>
+              <span id="hs-g1" class="font-bold text-accent-cyan">-</span>
+            </div>
+            <button onclick="startGame(1)" class="w-full py-2.5 px-4 rounded-xl bg-accent-cyan hover:bg-cyan-300 text-slate-950 font-bold text-sm transition" data-i18n="playBtn">
+              Mula Bermain
+            </button>
+          </div>
+        </article>
+
+        <!-- Game 2 Card: Betul atau Salah -->
+        <article class="bg-slate-900 border border-slate-800 hover:border-accent-pink/60 rounded-2xl p-6 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-11 h-11 rounded-xl bg-accent-pink/10 border border-accent-pink/30 flex items-center justify-center text-accent-pink font-bold">
+                02
+              </span>
+              <span class="text-[11px] font-semibold text-slate-400" data-i18n="g2Count">6 Pernyataan</span>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2" data-i18n="g2Title">Betul atau Salah</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-5" data-i18n="g2Desc">
+              Nilai 6 pernyataan pantas mengenai stereotaip, generalisasi dan kesan interaksi di ruangan komen TikTok.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs bg-slate-950 border border-slate-800 px-3.5 py-2.5 rounded-xl">
+              <span class="text-slate-400" data-i18n="highScore">Skor Tertinggi</span>
+              <span id="hs-g2" class="font-bold text-accent-pink">-</span>
+            </div>
+            <button onclick="startGame(2)" class="w-full py-2.5 px-4 rounded-xl bg-accent-pink hover:bg-rose-400 text-slate-950 font-bold text-sm transition" data-i18n="playBtn">
+              Mula Bermain
+            </button>
+          </div>
+        </article>
+
+        <!-- Game 3 Card: Padankan Konsep -->
+        <article class="bg-slate-900 border border-slate-800 hover:border-accent-mint/60 rounded-2xl p-6 flex flex-col justify-between transition">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-11 h-11 rounded-xl bg-accent-mint/10 border border-accent-mint/30 flex items-center justify-center text-accent-mint font-bold">
+                03
+              </span>
+              <span class="text-[11px] font-semibold text-slate-400" data-i18n="g3Count">5 Pasangan</span>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2" data-i18n="g3Title">Padankan Konsep</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-5" data-i18n="g3Desc">
+              Klik dan padankan istilah utama laporan dengan penerangan yang tepat untuk mengukuhkan pemahaman anda.
+            </p>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between text-xs bg-slate-950 border border-slate-800 px-3.5 py-2.5 rounded-xl">
+              <span class="text-slate-400" data-i18n="highScore">Skor Tertinggi</span>
+              <span id="hs-g3" class="font-bold text-accent-mint">-</span>
+            </div>
+            <button onclick="startGame(3)" class="w-full py-2.5 px-4 rounded-xl bg-accent-mint hover:bg-emerald-300 text-slate-950 font-bold text-sm transition" data-i18n="playBtn">
+              Mula Bermain
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- 4 Steps Summary Card (Section 5.0 of Report) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8">
+        <h3 class="text-base sm:text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-accent-mint"></span>
+          <span data-i18n="stepsTitle">4 Langkah Interaksi Sihat di TikTok</span>
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+            <div class="text-accent-cyan font-extrabold text-sm mb-1">01</div>
+            <h4 class="font-bold text-white text-sm mb-1" data-i18n="step1Title">Bahasa yang Sopan</h4>
+            <p class="text-xs text-slate-400 leading-relaxed" data-i18n="step1Desc">Elakkan ejekan, sindiran dan perkataan yang menghina mana-mana kaum.</p>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+            <div class="text-accent-pink font-extrabold text-sm mb-1">02</div>
+            <h4 class="font-bold text-white text-sm mb-1" data-i18n="step2Title">Elakkan Stereotaip</h4>
+            <p class="text-xs text-slate-400 leading-relaxed" data-i18n="step2Desc">Jangan kaitkan tindakan seorang individu dengan keseluruhan kaum Melayu.</p>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+            <div class="text-accent-mint font-extrabold text-sm mb-1">03</div>
+            <h4 class="font-bold text-white text-sm mb-1" data-i18n="step3Title">Nilai Konteks Video</h4>
+            <p class="text-xs text-slate-400 leading-relaxed" data-i18n="step3Desc">Fahami situasi sebenar dan semak maklumat sebelum memberi komen.</p>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+            <div class="text-cyan-300 font-extrabold text-sm mb-1">04</div>
+            <h4 class="font-bold text-white text-sm mb-1" data-i18n="step4Title">Hormati Kepelbagaian</h4>
+            <p class="text-xs text-slate-400 leading-relaxed" data-i18n="step4Desc">Pupuk sikap saling memahami antara kaum, agama dan budaya di Malaysia.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. GAME 1: REPORT FACT QUIZ ==================== -->
+    <section id="view-game1" class="hidden fade-in max-w-3xl mx-auto space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="showView('hub')" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-full transition">
+          ← <span data-i18n="backHub">Kembali</span>
+        </button>
+        <div class="text-xs font-bold text-accent-cyan bg-slate-900 border border-slate-800 px-4 py-2 rounded-full">
+          <span data-i18n="scoreLabel">Skor</span>: <span id="g1-score">0</span>/6
+        </div>
+      </div>
+
+      <!-- Active Question Card -->
+      <div id="g1-play-area" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+            <span data-i18n="g1Title">Kuiz Fakta Laporan</span>
+            <span><span id="g1-qnum">1</span>/6</span>
+          </div>
+          <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+            <div id="g1-progress" class="h-full bg-accent-cyan transition-all duration-300" style="width: 16.6%"></div>
+          </div>
+        </div>
+
+        <h2 id="g1-question" class="text-lg sm:text-xl font-bold text-white leading-snug"></h2>
+
+        <div id="g1-options" class="space-y-3"></div>
+
+        <!-- Feedback Box -->
+        <div id="g1-feedback" class="hidden rounded-2xl p-4 sm:p-5 border text-sm space-y-3">
+          <div id="g1-feedback-title" class="font-bold text-base"></div>
+          <p id="g1-feedback-desc" class="text-slate-200 leading-relaxed"></p>
+          <button onclick="nextGame1()" class="w-full py-2.5 rounded-xl font-bold text-sm bg-white text-slate-950 hover:bg-slate-200 transition" data-i18n="nextBtn">
+            Seterusnya →
+          </button>
+        </div>
+      </div>
+
+      <!-- End Screen Game 1 -->
+      <div id="g1-end" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-4">
+        <div class="inline-flex w-16 h-16 rounded-2xl bg-accent-cyan/15 border border-accent-cyan/40 items-center justify-center text-accent-cyan text-2xl font-extrabold">
+          ✓
+        </div>
+        <h3 class="text-2xl font-extrabold text-white" data-i18n="g1DoneTitle">Kuiz Selesai!</h3>
+        <p class="text-slate-300 text-sm sm:text-base">
+          <span data-i18n="finalScore">Skor Akhir</span>:
+          <strong id="g1-final-score" class="text-accent-cyan text-xl ml-1">0/6</strong>
+        </p>
+        <p id="g1-end-msg" class="text-sm text-slate-400 max-w-md mx-auto"></p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button onclick="startGame(1)" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-accent-cyan text-slate-950 hover:bg-cyan-300 transition" data-i18n="playAgain">Main Semula</button>
+          <button onclick="showView('hub')" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-slate-800 text-white border border-slate-700 hover:bg-slate-700 transition" data-i18n="backHub">Kembali</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. GAME 2: TRUE OR FALSE ==================== -->
+    <section id="view-game2" class="hidden fade-in max-w-3xl mx-auto space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="showView('hub')" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-full transition">
+          ← <span data-i18n="backHub">Kembali</span>
+        </button>
+        <div class="text-xs font-bold text-accent-pink bg-slate-900 border border-slate-800 px-4 py-2 rounded-full">
+          <span data-i18n="scoreLabel">Skor</span>: <span id="g2-score">0</span>/6
+        </div>
+      </div>
+
+      <!-- Active Statement Card -->
+      <div id="g2-play-area" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-400">
+            <span data-i18n="g2Title">Betul atau Salah</span>
+            <span><span id="g2-snum">1</span>/6</span>
+          </div>
+          <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
+            <div id="g2-progress" class="h-full bg-accent-pink transition-all duration-300" style="width: 16.6%"></div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 text-center min-h-[140px] flex items-center justify-center">
+          <p id="g2-statement" class="text-lg sm:text-xl font-bold text-white leading-relaxed"></p>
+        </div>
+
+        <div id="g2-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="answerGame2(true)" class="py-3.5 px-4 rounded-xl font-bold text-sm bg-accent-mint/15 hover:bg-accent-mint hover:text-slate-950 text-accent-mint border border-accent-mint/40 transition" data-i18n="trueBtn">
+            ✓ Betul
+          </button>
+          <button onclick="answerGame2(false)" class="py-3.5 px-4 rounded-xl font-bold text-sm bg-accent-pink/15 hover:bg-accent-pink hover:text-slate-950 text-accent-pink border border-accent-pink/40 transition" data-i18n="falseBtn">
+            ✗ Salah
+          </button>
+        </div>
+
+        <!-- Feedback Box -->
+        <div id="g2-feedback" class="hidden rounded-2xl p-4 sm:p-5 border text-sm space-y-3">
+          <div id="g2-feedback-title" class="font-bold text-base"></div>
+          <p id="g2-feedback-desc" class="text-slate-200 leading-relaxed"></p>
+          <button onclick="nextGame2()" class="w-full py-2.5 rounded-xl font-bold text-sm bg-white text-slate-950 hover:bg-slate-200 transition" data-i18n="nextBtn">
+            Seterusnya →
+          </button>
+        </div>
+      </div>
+
+      <!-- End Screen Game 2 -->
+      <div id="g2-end" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-4">
+        <div class="inline-flex w-16 h-16 rounded-2xl bg-accent-pink/15 border border-accent-pink/40 items-center justify-center text-accent-pink text-2xl font-extrabold">
+          ✓
+        </div>
+        <h3 class="text-2xl font-extrabold text-white" data-i18n="g2DoneTitle">Semua Pernyataan Selesai!</h3>
+        <p class="text-slate-300 text-sm sm:text-base">
+          <span data-i18n="finalScore">Skor Akhir</span>:
+          <strong id="g2-final-score" class="text-accent-pink text-xl ml-1">0/6</strong>
+        </p>
+        <p id="g2-end-msg" class="text-sm text-slate-400 max-w-md mx-auto"></p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button onclick="startGame(2)" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-accent-pink text-slate-950 hover:bg-rose-400 transition" data-i18n="playAgain">Main Semula</button>
+          <button onclick="showView('hub')" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-slate-800 text-white border border-slate-700 hover:bg-slate-700 transition" data-i18n="backHub">Kembali</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. GAME 3: MATCH THE CONCEPT ==================== -->
+    <section id="view-game3" class="hidden fade-in max-w-4xl mx-auto space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="showView('hub')" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-full transition">
+          ← <span data-i18n="backHub">Kembali</span>
+        </button>
+        <div class="flex items-center gap-2 text-xs font-bold">
+          <span class="bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-full text-slate-300">
+            <span data-i18n="attemptsLabel">Percubaan</span>: <span id="g3-attempts" class="text-white">0</span>
+          </span>
+          <span class="bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-full text-accent-mint">
+            <span id="g3-matched">0</span>/5
+          </span>
+        </div>
+      </div>
+
+      <!-- Active Matching Board -->
+      <div id="g3-play-area" class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5">
+        <div class="text-center sm:text-left">
+          <h2 class="text-xl font-bold text-white" data-i18n="g3Title">Padankan Konsep</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1" data-i18n="g3Instruction">
+            Klik satu istilah di sebelah kiri, kemudian klik penerangan yang sepadan di sebelah kanan.
+          </p>
+        </div>
+
+        <div id="g3-status" class="hidden rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold border"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-accent-cyan" data-i18n="g3LeftLabel">Istilah / Situasi</div>
+            <div id="g3-left-list" class="space-y-2.5"></div>
+          </div>
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-accent-mint" data-i18n="g3RightLabel">Penerangan Konsep</div>
+            <div id="g3-right-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- End Screen Game 3 -->
+      <div id="g3-end" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-4">
+        <div class="inline-flex w-16 h-16 rounded-2xl bg-accent-mint/15 border border-accent-mint/40 items-center justify-center text-accent-mint text-2xl font-extrabold">
+          ✓
+        </div>
+        <h3 class="text-2xl font-extrabold text-white" data-i18n="g3DoneTitle">Semua Pasangan Tepat!</h3>
+        <p class="text-slate-300 text-sm sm:text-base">
+          <span data-i18n="g3DoneStats">Anda berjaya memadankan semua 5 konsep dalam</span>
+          <strong id="g3-final-attempts" class="text-accent-mint text-xl mx-1">5</strong>
+          <span data-i18n="attemptsUnit">percubaan.</span>
+        </p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button onclick="startGame(3)" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-accent-mint text-slate-950 hover:bg-emerald-300 transition" data-i18n="playAgain">Main Semula</button>
+          <button onclick="showView('hub')" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-slate-800 text-white border border-slate-700 hover:bg-slate-700 transition" data-i18n="backHub">Kembali</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-800/80 py-5 px-4 text-center text-xs text-slate-500">
+    <span data-i18n="footerText">Berdasarkan Laporan Pameran: Interaksi TikTok dan Persepsi Kaum Melayu</span>
+  </footer>
+
+  <!-- ==================== QR CODE GENERATOR MODAL ==================== -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div id="print-poster" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 sm:p-8 text-center space-y-5 relative shadow-2xl">
+      <button onclick="closeQRModal()" class="no-print absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-sm font-bold transition" aria-label="Close">
+        ✕
+      </button>
+
+      <div class="space-y-1">
+        <div class="text-[11px] font-bold uppercase tracking-widest text-accent-cyan" data-i18n="qrEyebrow">
+          Booth Pameran Interaktif
+        </div>
+        <h3 class="text-xl sm:text-2xl font-extrabold text-white" data-i18n="qrTitle">
+          Imbas Untuk Bermain
+        </h3>
+        <p class="text-xs text-slate-400" data-i18n="qrSub">
+          Kuiz Fakta Laporan • Betul atau Salah • Padankan Konsep
+        </p>
+      </div>
+
+      <!-- QR Output -->
+      <div class="bg-white p-4 rounded-2xl inline-flex items-center justify-center border-2 border-slate-200 mx-auto">
+        <div id="qrcode-box"></div>
+      </div>
+
+      <!-- Editable URL Input -->
+      <div class="no-print text-left space-y-1.5">
+        <label for="qr-url-input" class="block text-xs font-semibold text-slate-300" data-i18n="qrUrlLabel">
+          Pautan Web (Boleh diedit):
+        </label>
+        <div class="flex gap-2">
+          <input id="qr-url-input" type="text" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-accent-cyan" />
+          <button onclick="renderQR()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-accent-cyan text-slate-950 hover:bg-cyan-300 transition" data-i18n="qrGenBtn">
+            Jana
+          </button>
+        </div>
+      </div>
+
+      <!-- Actions: Download PNG & Print Poster -->
+      <div class="no-print grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        <button onclick="downloadQR()" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-slate-950 hover:bg-slate-200 transition" data-i18n="qrDownload">
+          Muat Turun QR (PNG)
+        </button>
+        <button onclick="window.print()" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-accent-mint text-slate-950 hover:bg-emerald-300 transition" data-i18n="qrPrint">
+          Cetak Poster
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // ==================== STATE ====================
+    let lang = 'ms';
+    let currentView = 'hub';
+
+    // Game 1 state
+    let g1Index = 0;
+    let g1Score = 0;
+    let g1Answered = false;
+
+    // Game 2 state
+    let g2Index = 0;
+    let g2Score = 0;
+    let g2Answered = false;
+
+    // Game 3 state
+    let g3SelectedLeft = null;
+    let g3MatchedIds = new Set();
+    let g3Attempts = 0;
+    let g3LeftOrder = [];
+    let g3RightOrder = [];
+
+    // ==================== BILINGUAL UI DICTIONARY ====================
+    const UI = {
+      ms: {
+        appTitle: 'Interaksi TikTok & Persepsi Kaum Melayu',
+        appSubtitle: 'Mini-Game Pengetahuan Pameran',
+        qrBtn: 'Kod QR',
+        hubBadge: 'Pameran Digital Interaktif',
+        hubHeading: 'Uji Pengetahuan Anda Mengenai Interaksi TikTok & Persepsi Kaum',
+        hubDesc: 'Aplikasi ini diadaptasi daripada laporan pameran "Interaksi TikTok dan Persepsi Kaum Melayu". Ketahui bagaimana kandungan video, komen, dan interaksi berulang membentuk pandangan masyarakat serta cara berinteraksi dengan lebih matang.',
+        g1Count: '6 Soalan',
+        g1Title: 'Kuiz Fakta Laporan',
+        g1Desc: 'Soalan aneka pilihan tentang kes Mak Cik Kemboja, kes penjual jagung, konteks video dan interaksi berulang.',
+        g2Count: '6 Pernyataan',
+        g2Title: 'Betul atau Salah',
+        g2Desc: 'Nilai 6 pernyataan pantas mengenai stereotaip, generalisasi dan kesan interaksi di ruangan komen TikTok.',
+        g3Count: '5 Pasangan',
+        g3Title: 'Padankan Konsep',
+        g3Desc: 'Klik dan padankan istilah utama laporan dengan penerangan yang tepat untuk mengukuhkan pemahaman anda.',
+        highScore: 'Skor Tertinggi',
+        playBtn: 'Mula Bermain',
+        stepsTitle: '4 Langkah Interaksi Sihat di TikTok',
+        step1Title: 'Bahasa yang Sopan',
+        step1Desc: 'Elakkan ejekan, sindiran dan perkataan yang menghina mana-mana kaum.',
+        step2Title: 'Elakkan Stereotaip',
+        step2Desc: 'Jangan kaitkan tindakan seorang individu dengan keseluruhan kaum Melayu.',
+        step3Title: 'Nilai Konteks Video',
+        step3Desc: 'Fahami situasi sebenar dan semak maklumat sebelum memberi komen.',
+        step4Title: 'Hormati Kepelbagaian',
+        step4Desc: 'Pupuk sikap saling memahami antara kaum, agama dan budaya di Malaysia.',
+        backHub: 'Kembali',
+        scoreLabel: 'Skor',
+        nextBtn: 'Seterusnya →',
+        correctLabel: 'Tepat!',
+        wrongLabel: 'Kurang Tepat',
+        g1DoneTitle: 'Kuiz Selesai!',
+        g2DoneTitle: 'Semua Pernyataan Selesai!',
+        g3DoneTitle: 'Semua Pasangan Tepat!',
+        finalScore: 'Skor Akhir',
+        playAgain: 'Main Semula',
+        trueBtn: '✓ Betul',
+        falseBtn: '✗ Salah',
+        attemptsLabel: 'Percubaan',
+        g3Instruction: 'Klik satu istilah di sebelah kiri, kemudian klik penerangan yang sepadan di sebelah kanan.',
+        g3LeftLabel: 'Istilah / Situasi',
+        g3RightLabel: 'Penerangan Konsep',
+        g3MatchOk: 'Padanan tepat! Teruskan memilih pasangan seterusnya.',
+        g3MatchBad: 'Belum tepat. Cuba pilih pasangan yang lain.',
+        g3DoneStats: 'Anda berjaya memadankan semua 5 konsep dalam',
+        attemptsUnit: 'percubaan.',
+        footerText: 'Berdasarkan Laporan Pameran: Interaksi TikTok dan Persepsi Kaum Melayu',
+        qrEyebrow: 'Booth Pameran Interaktif',
+        qrTitle: 'Imbas Untuk Bermain',
+        qrSub: 'Kuiz Fakta Laporan • Betul atau Salah • Padankan Konsep',
+        qrUrlLabel: 'Pautan Web (Boleh diedit):',
+        qrGenBtn: 'Jana',
+        qrDownload: 'Muat Turun QR (PNG)',
+        qrPrint: 'Cetak Poster',
+        msgGreat: 'Cemerlang! Pemahaman anda tentang isi laporan sangat kukuh.',
+        msgGood: 'Bagus! Anda memahami kebanyakan fakta penting dalam laporan ini.',
+        msgTry: 'Teruskan usaha! Cuba main semula untuk mengukuhkan pemahaman anda.'
+      },
+      en: {
+        appTitle: 'TikTok Interactions & Perceptions of Malays',
+        appSubtitle: 'Exhibition Knowledge Mini-Games',
+        qrBtn: 'QR Code',
+        hubBadge: 'Interactive Digital Exhibition',
+        hubHeading: 'Test Your Knowledge on TikTok Interactions & Racial Perceptions',
+        hubDesc: 'Adapted from the exhibition report "Interaksi TikTok dan Persepsi Kaum Melayu". Learn how video content, comments, and repeated interactions shape public perceptions and how to engage responsibly.',
+        g1Count: '6 Questions',
+        g1Title: 'Report Fact Quiz',
+        g1Desc: 'Multiple-choice questions covering the Mak Cik Kemboja case, corn seller case, video context, and repeated interactions.',
+        g2Count: '6 Statements',
+        g2Title: 'True or False',
+        g2Desc: 'Evaluate 6 quick statements about stereotypes, generalisations, and the impact of TikTok comment interactions.',
+        g3Count: '5 Pairs',
+        g3Title: 'Match the Concept',
+        g3Desc: 'Click and match key report terms with their correct explanations to reinforce your understanding.',
+        highScore: 'High Score',
+        playBtn: 'Start Playing',
+        stepsTitle: '4 Steps for Healthy TikTok Interactions',
+        step1Title: 'Polite Language',
+        step1Desc: 'Avoid mockery, sarcasm, and words that insult any ethnic group.',
+        step2Title: 'Avoid Stereotypes',
+        step2Desc: 'Do not link one individual’s actions to the entire Malay community.',
+        step3Title: 'Evaluate Context',
+        step3Desc: 'Understand the real situation and verify information before commenting.',
+        step4Title: 'Respect Diversity',
+        step4Desc: 'Foster mutual understanding across races, religions, and cultures in Malaysia.',
+        backHub: 'Back',
+        scoreLabel: 'Score',
+        nextBtn: 'Next →',
+        correctLabel: 'Correct!',
+        wrongLabel: 'Not Quite',
+        g1DoneTitle: 'Quiz Completed!',
+        g2DoneTitle: 'All Statements Completed!',
+        g3DoneTitle: 'All Pairs Matched!',
+        finalScore: 'Final Score',
+        playAgain: 'Play Again',
+        trueBtn: '✓ True',
+        falseBtn: '✗ False',
+        attemptsLabel: 'Attempts',
+        g3Instruction: 'Click a term on the left, then click its matching explanation on the right.',
+        g3LeftLabel: 'Term / Situation',
+        g3RightLabel: 'Concept Explanation',
+        g3MatchOk: 'Correct match! Continue selecting the next pair.',
+        g3MatchBad: 'Not a match. Try selecting a different pair.',
+        g3DoneStats: 'You successfully matched all 5 concepts in',
+        attemptsUnit: 'attempts.',
+        footerText: 'Based on the Exhibition Report: Interaksi TikTok dan Persepsi Kaum Melayu',
+        qrEyebrow: 'Interactive Exhibition Booth',
+        qrTitle: 'Scan to Play',
+        qrSub: 'Report Fact Quiz • True or False • Match the Concept',
+        qrUrlLabel: 'Web URL (Editable):',
+        qrGenBtn: 'Generate',
+        qrDownload: 'Download QR (PNG)',
+        qrPrint: 'Print Poster',
+        msgGreat: 'Excellent! You have a strong grasp of the report’s key findings.',
+        msgGood: 'Well done! You understand most of the important facts in this report.',
+        msgTry: 'Keep going! Try playing again to strengthen your understanding.'
+      }
+    };
+
+    // ==================== GAME 1 DATA: REPORT FACT QUIZ (6 QUESTIONS) ====================
+    const G1_DATA = [
+      {
+        q: {
+          ms: 'Apakah elemen penyampaian video TikTok yang boleh mencetuskan persepsi awal penonton?',
+          en: 'Which elements of TikTok video presentation can trigger viewers’ initial perceptions?'
+        },
+        opts: {
+          ms: [
+            'Kapsyen, muzik, visual dan mesej yang disampaikan',
+            'Bilangan pengikut sahaja tanpa mengira kandungan',
+            'Jenis telefon pintar yang digunakan oleh pencipta video',
+            'Waktu video dimuat naik pada hujung minggu'
+          ],
+          en: [
+            'Captions, music, visuals, and the message delivered',
+            'Follower count alone regardless of content',
+            'The smartphone model used by the creator',
+            'The time the video was uploaded on weekends'
+          ]
+        },
+        ans: 0,
+        exp: {
+          ms: 'Menurut Bahagian 4.1 laporan, cara video disampaikan termasuk penggunaan kapsyen, muzik, visual dan mesej mempengaruhi bagaimana penonton mentafsir kandungan tersebut.',
+          en: 'According to Section 4.1 of the report, how a video is presented—including captions, music, visuals, and message—influences how viewers interpret it.'
+        }
+      },
+      {
+        q: {
+          ms: 'Dalam kes "Mak Cik Kemboja" (Mariyah Yaakob), berapakah denda yang dikenakan atas kesalahan hasutan dan penghinaan kaum melalui video TikTok?',
+          en: 'In the "Mak Cik Kemboja" (Mariyah Yaakob) case, how much was the fine imposed for incitement and racial insults in a TikTok video?'
+        },
+        opts: {
+          ms: ['RM10,000', 'RM20,000', 'RM40,000', 'RM100,000'],
+          en: ['RM10,000', 'RM20,000', 'RM40,000', 'RM100,000']
+        },
+        ans: 2,
+        exp: {
+          ms: 'Laporan memetik berita FMT (2024) yang menyatakan Mariyah Yaakob didenda RM40,000 kerana kenyataan berunsur hasutan dan penghinaan terhadap kaum Melayu.',
+          en: 'The report cites FMT (2024) stating that Mariyah Yaakob was fined RM40,000 for making inciting and insulting statements toward Malays.'
+        }
+      },
+      {
+        q: {
+          ms: 'Apakah pengajaran utama daripada kes penjual jagung yang memaparkan papan tanda berunsur perkauman?',
+          en: 'What is the key takeaway from the corn seller case displaying a racially insensitive sign?'
+        },
+        opts: {
+          ms: [
+            'Kenyataan individu berunsur perkauman mudah mencetuskan reaksi balas dan generalisasi di ruangan komen',
+            'Tindakan seorang peniaga tidak memberi kesan kepada perbincangan awam',
+            'Hanya video tarian yang boleh mencetuskan perdebatan di TikTok',
+            'Komen netizen sentiasa bersifat neutral dan objektif'
+          ],
+          en: [
+            'Individual racist remarks easily spark backlash and generalisations in the comment section',
+            'One vendor’s actions have no impact on public discussion',
+            'Only dance videos can spark debates on TikTok',
+            'Netizen comments are always neutral and objective'
+          ]
+        },
+        ans: 0,
+        exp: {
+          ms: 'Kes penjual jagung menunjukkan bagaimana perbuatan dan kenyataan berbaur perkauman oleh individu mudah tular lalu mencetuskan komen berbentuk generalisasi terhadap kaum.',
+          en: 'The corn seller case shows how an individual’s racist act quickly goes viral and triggers generalising comments against entire communities.'
+        }
+      },
+      {
+        q: {
+          ms: 'Mengapakah komen yang ditulis secara ringkas di TikTok boleh menimbulkan salah faham?',
+          en: 'Why can brief comments written on TikTok lead to misunderstandings?'
+        },
+        opts: {
+          ms: [
+            'Kerana ia boleh membawa maksud berbeza bergantung pada konteks dan tafsiran pembaca',
+            'Kerana aplikasi TikTok memadam separuh daripada perkataan',
+            'Kerana pengguna tidak boleh membalas komen ringkas',
+            'Kerana semua komen ringkas adalah gurauan semata-mata'
+          ],
+          en: [
+            'Because they can carry different meanings depending on context and reader interpretation',
+            'Because the TikTok app deletes half the words',
+            'Because users cannot reply to short comments',
+            'Because all brief comments are merely jokes'
+          ]
+        },
+        ans: 0,
+        exp: {
+          ms: 'Bahagian 4.2 menjelaskan bahawa komen ringkas boleh disalah tafsir bergantung pada konteks dan cara pengguna lain memahaminya.',
+          en: 'Section 4.2 explains that short comments can be misinterpreted depending on context and how other users perceive them.'
+        }
+      },
+      {
+        q: {
+          ms: 'Bagaimanakah interaksi berulang (tanda suka, kongsi, balasan) menjejaskan persepsi masyarakat?',
+          en: 'How do repeated interactions (likes, shares, replies) affect public perception?'
+        },
+        opts: {
+          ms: [
+            'Ia membuatkan tanggapan yang tidak tepat kelihatan biasa dan diterima ramai',
+            'Ia secara automatik menukar komen negatif menjadi fakta sahih',
+            'Ia mengurangkan jumlah tontonan video tersebut',
+            'Ia memastikan semua pengguna bersetuju secara harmoni'
+          ],
+          en: [
+            'They make inaccurate assumptions appear normal and widely accepted',
+            'They automatically turn negative comments into verified facts',
+            'They reduce the video’s view count',
+            'They ensure all users agree harmoniously'
+          ]
+        },
+        ans: 0,
+        exp: {
+          ms: 'Menurut Bahagian 4.3, komen yang menerima banyak sokongan boleh dianggap sebagai pandangan majoriti lalu menormalkan stereotaip.',
+          en: 'According to Section 4.3, heavily supported comments can be perceived as the majority view, thereby normalising stereotypes.'
+        }
+      },
+      {
+        q: {
+          ms: 'Antara berikut, yang manakah merupakan salah satu daripada 4 langkah penambahbaikan yang disyorkan dalam laporan?',
+          en: 'Which of the following is one of the 4 recommended improvement steps in the report?'
+        },
+        opts: {
+          ms: [
+            'Menggunakan bahasa yang sopan dan menilai konteks sebelum memberi respons',
+            'Membincangkan hal kaum berdasarkan andaian sendiri',
+            'Berkongsi komen sindiran supaya lebih ramai tahu',
+            'Mengaitkan kesalahan individu dengan seluruh kaum'
+          ],
+          en: [
+            'Using polite language and evaluating context before responding',
+            'Discussing racial matters based on personal assumptions',
+            'Sharing sarcastic comments so more people see them',
+            'Linking an individual’s mistake to an entire race'
+          ]
+        },
+        ans: 0,
+        exp: {
+          ms: 'Bahagian 5.0 menggariskan 4 langkah: bahasa sopan, elakkan stereotaip, nilai konteks sebelum respons, dan tingkatkan kesedaran kepelbagaian kaum.',
+          en: 'Section 5.0 outlines 4 steps: polite language, avoid stereotypes, evaluate context before responding, and raise awareness of racial diversity.'
+        }
+      }
+    ];
+
+    // ==================== GAME 2 DATA: TRUE OR FALSE (6 STATEMENTS) ====================
+    const G2_DATA = [
+      {
+        s: {
+          ms: 'Tindakan seorang individu di TikTok mewakili keseluruhan kaum Melayu.',
+          en: 'The actions of a single individual on TikTok represent the entire Malay community.'
+        },
+        ans: false,
+        exp: {
+          ms: 'Salah. Setiap individu mempunyai latar belakang, pemikiran dan tingkah laku berbeza. Mengaitkannya dengan keseluruhan kaum ialah generalisasi yang tidak adil.',
+          en: 'False. Every individual has a different background, mindset, and behaviour. Linking one person to an entire race is an unfair generalisation.'
+        }
+      },
+      {
+        s: {
+          ms: 'Komen yang mendapat banyak tanda suka semestinya menggambarkan fakta sebenar.',
+          en: 'A comment with many likes automatically represents the actual truth.'
+        },
+        ans: false,
+        exp: {
+          ms: 'Salah. Komen yang mendapat banyak sokongan hanya kelihatan diterima ramai, tetapi tidak semestinya tepat atau bebas daripada prasangka.',
+          en: 'False. Heavily liked comments only appear widely accepted, but they are not necessarily accurate or free from bias.'
+        }
+      },
+      {
+        s: {
+          ms: 'TikTok boleh memberi kesan positif jika digunakan untuk berkongsi budaya dan tradisi.',
+          en: 'TikTok can have a positive impact when used to share culture and traditions.'
+        },
+        ans: true,
+        exp: {
+          ms: 'Betul. Perkongsian kandungan budaya dan perbincangan matang dapat meningkatkan kefahaman serta mengeratkan hubungan antara kaum.',
+          en: 'True. Sharing cultural content and engaging in mature discussions boosts mutual understanding and strengthens inter-ethnic ties.'
+        }
+      },
+      {
+        s: {
+          ms: 'Pengguna patut memahami konteks sebenar video sebelum memberi komen.',
+          en: 'Users should understand the actual context of a video before commenting.'
+        },
+        ans: true,
+        exp: {
+          ms: 'Betul. Memeriksa maklumat dan memahami konteks mengelakkan tanggapan yang terbentuk berdasarkan andaian atau maklumat tidak lengkap.',
+          en: 'True. Verifying information and understanding context prevents perceptions formed on assumptions or incomplete information.'
+        }
+      },
+      {
+        s: {
+          ms: 'Bahasa sindiran dan generalisasi boleh membentuk stereotaip antara kaum.',
+          en: 'Sarcastic language and generalisations can form stereotypes between races.'
+        },
+        ans: true,
+        exp: {
+          ms: 'Betul. Penggunaan bahasa yang mengejek, menyindir atau melabel negatif di ruangan komen mudah membentuk dan menyebarkan stereotaip.',
+          en: 'True. Mocking, sarcastic, or negatively labelling language in comment sections easily forms and spreads stereotypes.'
+        }
+      },
+      {
+        s: {
+          ms: 'Interaksi berulang seperti berkongsi komen negatif membantu mengurangkan salah faham.',
+          en: 'Repeated interactions such as sharing negative comments help reduce misunderstandings.'
+        },
+        ans: false,
+        exp: {
+          ms: 'Salah. Mengulang dan berkongsi komen negatif hanya menyebarkan persepsi tidak tepat dengan lebih meluas dan menjejaskan keharmonian.',
+          en: 'False. Repeating and sharing negative comments only spreads inaccurate perceptions more widely and harms harmony.'
+        }
+      }
+    ];
+
+    // ==================== GAME 3 DATA: MATCH THE CONCEPT (5 PAIRS) ====================
+    const G3_DATA = [
+      {
+        id: 'gen',
+        term: { ms: 'Generalisasi', en: 'Generalisation' },
+        desc: {
+          ms: 'Mengaitkan tindakan individu dengan keseluruhan kaum',
+          en: 'Linking one individual’s actions to an entire race'
+        }
+      },
+      {
+        id: 'ctx',
+        term: { ms: 'Konteks Video', en: 'Video Context' },
+        desc: {
+          ms: 'Kapsyen, muzik, visual & situasi sebenar',
+          en: 'Captions, music, visuals & the real situation'
+        }
+      },
+      {
+        id: 'rep',
+        term: { ms: 'Interaksi Berulang', en: 'Repeated Interaction' },
+        desc: {
+          ms: 'Komen, like & share yang menormalkan tanggapan',
+          en: 'Comments, likes & shares that normalise assumptions'
+        }
+      },
+      {
+        id: 'pol',
+        term: { ms: 'Bahasa Berhemah', en: 'Polite Language' },
+        desc: {
+          ms: 'Mengelak sindiran, ejekan dan penghinaan',
+          en: 'Avoiding sarcasm, mockery, and insults'
+        }
+      },
+      {
+        id: 'pos',
+        term: { ms: 'Kesan Positif TikTok', en: 'Positive Impact of TikTok' },
+        desc: {
+          ms: 'Ruang berkongsi budaya & mengeratkan perpaduan',
+          en: 'A space to share culture & strengthen unity'
+        }
+      }
+    ];
+
+    // ==================== HIGH SCORE HELPERS (localStorage) ====================
+    function getHS(key) {
+      return localStorage.getItem('tt_knowledge_' + key);
+    }
+    function setHS(key, value) {
+      localStorage.setItem('tt_knowledge_' + key, value);
+      refreshHS();
+    }
+    function refreshHS() {
+      const g1 = getHS('g1');
+      const g2 = getHS('g2');
+      const g3 = getHS('g3');
+      document.getElementById('hs-g1').textContent = g1 ? `${g1}/6` : '-';
+      document.getElementById('hs-g2').textContent = g2 ? `${g2}/6` : '-';
+      document.getElementById('hs-g3').textContent = g3 ? `${g3} ${lang === 'ms' ? 'cuba' : 'tries'}` : '-';
+    }
+
+    // ==================== LANGUAGE SWITCHER ====================
+    function setLanguage(l) {
+      lang = l;
+      document.documentElement.lang = l;
+      const btnMs = document.getElementById('btn-lang-ms');
+      const btnEn = document.getElementById('btn-lang-en');
+      if (l === 'ms') {
+        btnMs.className = 'px-3 py-1 rounded-full text-xs font-bold transition bg-accent-cyan text-slate-950';
+        btnEn.className = 'px-3 py-1 rounded-full text-xs font-bold transition text-slate-400 hover:text-white';
+      } else {
+        btnEn.className = 'px-3 py-1 rounded-full text-xs font-bold transition bg-accent-cyan text-slate-950';
+        btnMs.className = 'px-3 py-1 rounded-full text-xs font-bold transition text-slate-400 hover:text-white';
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (UI[l][key]) el.textContent = UI[l][key];
+      });
+
+      refreshHS();
+      if (currentView === 'game1' && !document.getElementById('g1-play-area').classList.contains('hidden')) {
+        renderGame1Question();
+      }
+      if (currentView === 'game2' && !document.getElementById('g2-play-area').classList.contains('hidden')) {
+        renderGame2Statement();
+      }
+      if (currentView === 'game3' && !document.getElementById('g3-play-area').classList.contains('hidden')) {
+        renderGame3Board();
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    function showView(view) {
+      currentView = view;
+      ['hub', 'game1', 'game2', 'game3'].forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (v === view) {
+          el.classList.remove('hidden');
+          el.classList.remove('fade-in');
+          void el.offsetWidth;
+          el.classList.add('fade-in');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+      if (view === 'hub') refreshHS();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startGame(num) {
+      if (num === 1) {
+        g1Index = 0; g1Score = 0; g1Answered = false;
+        document.getElementById('g1-score').textContent = '0';
+        document.getElementById('g1-play-area').classList.remove('hidden');
+        document.getElementById('g1-end').classList.add('hidden');
+        showView('game1');
+        renderGame1Question();
+      } else if (num === 2) {
+        g2Index = 0; g2Score = 0; g2Answered = false;
+        document.getElementById('g2-score').textContent = '0';
+        document.getElementById('g2-play-area').classList.remove('hidden');
+        document.getElementById('g2-end').classList.add('hidden');
+        showView('game2');
+        renderGame2Statement();
+      } else if (num === 3) {
+        g3SelectedLeft = null;
+        g3MatchedIds = new Set();
+        g3Attempts = 0;
+        g3LeftOrder = [...G3_DATA].sort(() => Math.random() - 0.5);
+        g3RightOrder = [...G3_DATA].sort(() => Math.random() - 0.5);
+        document.getElementById('g3-attempts').textContent = '0';
+        document.getElementById('g3-matched').textContent = '0';
+        document.getElementById('g3-status').classList.add('hidden');
+        document.getElementById('g3-play-area').classList.remove('hidden');
+        document.getElementById('g3-end').classList.add('hidden');
+        showView('game3');
+        renderGame3Board();
+      }
+    }
+
+    // ==================== GAME 1 LOGIC ====================
+    function renderGame1Question() {
+      const item = G1_DATA[g1Index];
+      document.getElementById('g1-qnum').textContent = g1Index + 1;
+      document.getElementById('g1-progress').style.width = `${((g1Index + 1) / G1_DATA.length) * 100}%`;
+      document.getElementById('g1-question').textContent = item.q[lang];
+
+      const optsBox = document.getElementById('g1-options');
+      optsBox.innerHTML = '';
+      item.opts[lang].forEach((text, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-accent-cyan/70 text-sm sm:text-base text-slate-100 font-medium transition';
+        btn.textContent = text;
+        btn.onclick = () => answerGame1(i, btn);
+        optsBox.appendChild(btn);
+      });
+
+      document.getElementById('g1-feedback').classList.add('hidden');
+      g1Answered = false;
+    }
+
+    function answerGame1(idx, clickedBtn) {
+      if (g1Answered) return;
+      g1Answered = true;
+      const item = G1_DATA[g1Index];
+      const isCorrect = idx === item.ans;
+      if (isCorrect) {
+        g1Score++;
+        document.getElementById('g1-score').textContent = g1Score;
+      }
+
+      const buttons = document.getElementById('g1-options').querySelectorAll('button');
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.ans) {
+          b.className = 'w-full text-left p-4 rounded-2xl bg-accent-mint/15 border border-accent-mint text-sm sm:text-base text-accent-mint font-semibold';
+        } else if (i === idx && !isCorrect) {
+          b.className = 'w-full text-left p-4 rounded-2xl bg-accent-pink/15 border border-accent-pink text-sm sm:text-base text-accent-pink font-semibold';
+        } else {
+          b.className = 'w-full text-left p-4 rounded-2xl bg-slate-950 border border-slate-800/60 text-sm sm:text-base text-slate-500';
+        }
+      });
+
+      const fb = document.getElementById('g1-feedback');
+      fb.className = `rounded-2xl p-4 sm:p-5 border text-sm space-y-3 ${isCorrect ? 'bg-accent-mint/10 border-accent-mint/40' : 'bg-accent-pink/10 border-accent-pink/40'}`;
+      document.getElementById('g1-feedback-title').textContent = isCorrect ? UI[lang].correctLabel : UI[lang].wrongLabel;
+      document.getElementById('g1-feedback-title').className = `font-bold text-base ${isCorrect ? 'text-accent-mint' : 'text-accent-pink'}`;
+      document.getElementById('g1-feedback-desc').textContent = item.exp[lang];
+      fb.classList.remove('hidden');
+    }
+
+    function nextGame1() {
+      g1Index++;
+      if (g1Index < G1_DATA.length) {
+        renderGame1Question();
+      } else {
+        const prev = parseInt(getHS('g1') || '0', 10);
+        if (g1Score > prev) setHS('g1', g1Score);
+        document.getElementById('g1-play-area').classList.add('hidden');
+        document.getElementById('g1-end').classList.remove('hidden');
+        document.getElementById('g1-final-score').textContent = `${g1Score}/6`;
+        document.getElementById('g1-end-msg').textContent = g1Score >= 5 ? UI[lang].msgGreat : (g1Score >= 3 ? UI[lang].msgGood : UI[lang].msgTry);
+      }
+    }
+
+    // ==================== GAME 2 LOGIC ====================
+    function renderGame2Statement() {
+      const item = G2_DATA[g2Index];
+      document.getElementById('g2-snum').textContent = g2Index + 1;
+      document.getElementById('g2-progress').style.width = `${((g2Index + 1) / G2_DATA.length) * 100}%`;
+      document.getElementById('g2-statement').textContent = item.s[lang];
+      document.getElementById('g2-buttons').classList.remove('hidden');
+      document.getElementById('g2-feedback').classList.add('hidden');
+      g2Answered = false;
+    }
+
+    function answerGame2(choice) {
+      if (g2Answered) return;
+      g2Answered = true;
+      const item = G2_DATA[g2Index];
+      const isCorrect = choice === item.ans;
+      if (isCorrect) {
+        g2Score++;
+        document.getElementById('g2-score').textContent = g2Score;
+      }
+
+      document.getElementById('g2-buttons').classList.add('hidden');
+      const fb = document.getElementById('g2-feedback');
+      fb.className = `rounded-2xl p-4 sm:p-5 border text-sm space-y-3 ${isCorrect ? 'bg-accent-mint/10 border-accent-mint/40' : 'bg-accent-pink/10 border-accent-pink/40'}`;
+      document.getElementById('g2-feedback-title').textContent = isCorrect ? UI[lang].correctLabel : UI[lang].wrongLabel;
+      document.getElementById('g2-feedback-title').className = `font-bold text-base ${isCorrect ? 'text-accent-mint' : 'text-accent-pink'}`;
+      document.getElementById('g2-feedback-desc').textContent = item.exp[lang];
+      fb.classList.remove('hidden');
+    }
+
+    function nextGame2() {
+      g2Index++;
+      if (g2Index < G2_DATA.length) {
+        renderGame2Statement();
+      } else {
+        const prev = parseInt(getHS('g2') || '0', 10);
+        if (g2Score > prev) setHS('g2', g2Score);
+        document.getElementById('g2-play-area').classList.add('hidden');
+        document.getElementById('g2-end').classList.remove('hidden');
+        document.getElementById('g2-final-score').textContent = `${g2Score}/6`;
+        document.getElementById('g2-end-msg').textContent = g2Score >= 5 ? UI[lang].msgGreat : (g2Score >= 3 ? UI[lang].msgGood : UI[lang].msgTry);
+      }
+    }
+
+    // ==================== GAME 3 LOGIC ====================
+    function renderGame3Board() {
+      const leftList = document.getElementById('g3-left-list');
+      const rightList = document.getElementById('g3-right-list');
+      leftList.innerHTML = '';
+      rightList.innerHTML = '';
+
+      g3LeftOrder.forEach(item => {
+        const matched = g3MatchedIds.has(item.id);
+        const selected = g3SelectedLeft === item.id;
+        const btn = document.createElement('button');
+        btn.disabled = matched;
+        if (matched) {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border text-sm font-semibold bg-accent-mint/10 border-accent-mint/40 text-accent-mint opacity-75 cursor-default';
+        } else if (selected) {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border-2 text-sm font-bold bg-accent-cyan/15 border-accent-cyan text-white transition';
+        } else {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border text-sm font-semibold bg-slate-950 border-slate-800 hover:border-accent-cyan/60 text-slate-100 transition';
+        }
+        btn.textContent = (matched ? '✓ ' : '') + item.term[lang];
+        btn.onclick = () => {
+          g3SelectedLeft = item.id;
+          renderGame3Board();
+        };
+        leftList.appendChild(btn);
+      });
+
+      g3RightOrder.forEach(item => {
+        const matched = g3MatchedIds.has(item.id);
+        const btn = document.createElement('button');
+        btn.disabled = matched;
+        if (matched) {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm bg-accent-mint/10 border-accent-mint/40 text-accent-mint opacity-75 cursor-default';
+        } else {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm bg-slate-950 border-slate-800 hover:border-accent-mint/60 text-slate-200 transition';
+        }
+        btn.textContent = (matched ? '✓ ' : '') + item.desc[lang];
+        btn.onclick = () => selectGame3Right(item.id);
+        rightList.appendChild(btn);
+      });
+    }
+
+    function selectGame3Right(rightId) {
+      if (!g3SelectedLeft) return;
+      g3Attempts++;
+      document.getElementById('g3-attempts').textContent = g3Attempts;
+      const statusEl = document.getElementById('g3-status');
+
+      if (g3SelectedLeft === rightId) {
+        g3MatchedIds.add(rightId);
+        g3SelectedLeft = null;
+        document.getElementById('g3-matched').textContent = g3MatchedIds.size;
+        statusEl.className = 'rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold border bg-accent-mint/10 border-accent-mint/40 text-accent-mint';
+        statusEl.textContent = UI[lang].g3MatchOk;
+        statusEl.classList.remove('hidden');
+
+        if (g3MatchedIds.size === G3_DATA.length) {
+          const prev = parseInt(getHS('g3') || '999', 10);
+          if (g3Attempts < prev) setHS('g3', g3Attempts);
+          document.getElementById('g3-play-area').classList.add('hidden');
+          document.getElementById('g3-end').classList.remove('hidden');
+          document.getElementById('g3-final-attempts').textContent = g3Attempts;
+          return;
+        }
+      } else {
+        statusEl.className = 'rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold border bg-accent-pink/10 border-accent-pink/40 text-accent-pink';
+        statusEl.textContent = UI[lang].g3MatchBad;
+        statusEl.classList.remove('hidden');
+      }
+      renderGame3Board();
+    }
+
+    // ==================== QR CODE MODAL ====================
+    function openQRModal() {
+      document.getElementById('qr-modal').classList.remove('hidden');
+      const input = document.getElementById('qr-url-input');
+      if (!input.value) input.value = window.location.href;
+      renderQR();
+    }
+
+    function closeQRModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+
+    function renderQR() {
+      const url = document.getElementById('qr-url-input').value.trim() || window.location.href;
+      const box = document.getElementById('qrcode-box');
+      box.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(box, {
+          text: url,
+          width: 180,
+          height: 180,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } else {
+        const img = document.createElement('img');
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
+        img.alt = 'QR Code';
+        box.appendChild(img);
+      }
+    }
+
+    function downloadQR() {
+      const canvas = document.querySelector('#qrcode-box canvas');
+      const img = document.querySelector('#qrcode-box img');
+      const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      if (!dataUrl) return;
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'QR_TikTok_Pengetahuan.png';
+      a.click();
+    }
+
+    // ==================== INIT ====================
+    setLanguage('ms');
+  </script>
+</body>
+</html>
